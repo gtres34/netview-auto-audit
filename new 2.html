@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NetView Auto-Audit — Always-On Configuration Security</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NetView Auto-Audit is a hybrid service combining automated intelligence with expert oversight to continuously monitor, detect, and secure network configurations.">
+  <meta name="author" content="NetView Team">
+  <meta name="theme-color" content="#0b1021">
+  
+  <meta property="og:title" content="NetView Auto-Audit — Always-On Configuration Security">
+  <meta property="og:description" content="Proactive, continuous monitoring. Real-time drift detection. Always audit-ready.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.ico">
+  
+  <style>
+    :root {
+      /* Core Palette */
+      --bg: #0b1021;
+      --panel: #121735;
+      --panel-hover: #1a2045;
+      --primary: #5dd1ff;
+      --accent: #88ffcc;
+      --text: #e7ecff;
+      --muted: #b9c1e3;
+      --danger: #ff7b7b;
+      --ok: #59f58a;
+      --focus: #ffd36b;
+      
+      /* Effects */
+      --shadow: 0 10px 30px rgba(0,0,0,0.4);
+      --glow: 0 0 20px rgba(93, 209, 255, 0.15);
+      --trans: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * { box-sizing: border-box; }
+    
+    html { scroll-behavior: smooth; }
+    
+    body { 
+      margin: 0; padding: 0; 
+      background: var(--bg); 
+      color: var(--text); 
+      font-family: Inter, system-ui, -apple-system, sans-serif; 
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--primary); text-decoration: none; transition: var(--trans); }
+    a:hover { color: var(--accent); }
+
+    /* Layout */
+    .container { width: min(1120px, 92vw); margin: 0 auto; }
+    
+    /* Animations */
+    .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    /* Header */
+    header { 
+      position: sticky; top: 0; z-index: 1000; 
+      backdrop-filter: saturate(180%) blur(12px); 
+      background: rgba(11,16,33,0.85); 
+      border-bottom: 1px solid rgba(93, 209, 255, 0.1); 
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+    
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: white; }
+    .brand:hover .logo { transform: rotate(180deg); }
+    .brand .logo { 
+      width: 32px; height: 32px; border-radius: 8px; 
+      background: linear-gradient(135deg, var(--primary), var(--accent)); 
+      box-shadow: 0 0 15px rgba(93, 209, 255, 0.4); 
+      transition: var(--trans);
+    }
+
+    .navlinks { display: flex; gap: 8px; align-items: center; }
+    .navlinks a { 
+      padding: 8px 12px; border-radius: 6px; 
+      color: var(--muted); font-size: 0.95rem; font-weight: 500;
+    }
+    .navlinks a:hover, .navlinks a.active { color: white; background: rgba(255,255,255,0.08); }
+
+    /* Buttons */
+    .cta { 
+      display: inline-flex; align-items: center; gap: 10px; 
+      background: linear-gradient(135deg, #2b325f, #1a2144); 
+      border: 1px solid rgba(136, 255, 204, 0.3); 
+      padding: 10px 18px; border-radius: 8px; 
+      color: white; font-weight: 500; transition: var(--trans);
+      box-shadow: var(--shadow);
+    }
+    .cta:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(93, 209, 255, 0.2); border-color: var(--primary); }
+    .cta strong { color: var(--accent); }
+
+    /* Mobile Menu Toggle */
+    .menu-toggle { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+
+    /* Hero */
+    .hero { 
+      padding: 90px 0 60px; 
+      background-image: 
+        radial-gradient(at 80% -20%, rgba(93,209,255,0.15) 0px, transparent 50%),
+        radial-gradient(at 10% 20%, rgba(136,255,204,0.08) 0px, transparent 40%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+    
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 16px; display: block; }
+    
+    .hero h1 { 
+      font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.1; 
+      margin: 0 0 20px; letter-spacing: -0.03em;
+      background: linear-gradient(to right, #fff, #b9c1e3);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero h1 em { font-style: normal; color: var(--primary); -webkit-text-fill-color: var(--primary); }
+    
+    .lead { font-size: clamp(1.1rem, 2vw, 1.25rem); color: var(--muted); margin-bottom: 30px; max-width: 540px; }
+    
+    .pillbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+    .pill { 
+      font-size: 0.9rem; padding: 6px 14px; 
+      border: 1px solid rgba(93, 209, 255, 0.2); 
+      border-radius: 20px; color: var(--muted); background: rgba(18, 23, 53, 0.5); 
+    }
+
+    /* Live Status Widget */
+    .hero-card { 
+      background: rgba(18, 23, 53, 0.7); 
+      border: 1px solid rgba(255,255,255,0.1); 
+      border-radius: 20px; padding: 24px; 
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5); 
+      backdrop-filter: blur(10px);
+    }
+    .status { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .status .tile { background: #0e1431; border: 1px solid #26306b; border-radius: 12px; padding: 16px; transition: var(--trans); }
+    .status .tile:hover { transform: translateY(-3px); border-color: var(--primary); }
+    
+    .k { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 4px; }
+    .v { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .v.ok { color: var(--ok); }
+    .v.warn { color: var(--danger); }
+    
+    /* Pulse Animation for Status */
+    .pulse { width: 8px; height: 8px; background: var(--ok); border-radius: 50%; box-shadow: 0 0 0 rgba(89, 245, 138, 0.4); animation: pulse 2s infinite; }
+    @keyframes pulse { 
+      0% { box-shadow: 0 0 0 0 rgba(89, 245, 138, 0.4); } 
+      70% { box-shadow: 0 0 0 10px rgba(89, 245, 138, 0); } 
+      100% { box-shadow: 0 0 0 0 rgba(89, 245, 138, 0); } 
+    }
+
+    /* Sections */
+    section { padding: 80px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+    h2 { font-size: clamp(1.8rem, 3.5vw, 2.5rem); margin: 0 0 16px; color: white; }
+    
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+
+    /* Cards */
+    .card { 
+      background: var(--panel); border: 1px solid #212a59; 
+      border-radius: 16px; padding: 24px; box-shadow: var(--shadow); 
+      transition: var(--trans); height: 100%; display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-5px); border-color: var(--primary); background: var(--panel-hover); }
+    .card h3 { margin: 8px 0 12px; font-size: 1.3rem; color: white; }
+    .card p { flex-grow: 1; }
+
+    .badge { 
+      display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 6px 10px; border-radius: 6px; 
+      border: 1px solid var(--primary); color: var(--primary); background: rgba(93, 209, 255, 0.1); 
+    }
+    .list { padding-left: 20px; color: var(--muted); }
+    .list li { margin: 8px 0; }
+
+    /* Compare table */
+    .compare-container { overflow-x: auto; border-radius: 16px; border: 1px solid #26306b; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { padding: 16px 20px; text-align: left; }
+    th { background: #0d1330; color: white; border-bottom: 2px solid #26306b; }
+    td { border-bottom: 1px solid #1f2550; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* CTA Strip */
+    .cta-strip { 
+      background: linear-gradient(135deg, #1a2144, #0e1431); 
+      border: 1px solid var(--primary); 
+      padding: 30px; border-radius: 16px; margin-top: 40px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+      box-shadow: 0 0 30px rgba(93, 209, 255, 0.1);
+    }
+
+    /* FAQ */
+    .faq-item { border: 1px solid #26306b; border-radius: 12px; background: #0e1431; margin-bottom: 16px; overflow: hidden; transition: var(--trans); }
+    .faq-item:hover { border-color: #3e4c85; }
+    .faq-q { 
+      display: flex; justify-content: space-between; align-items: center; 
+      padding: 18px 20px; cursor: pointer; color: white; user-select: none;
+    }
+    .faq-q h4 { margin: 0; font-size: 1.05rem; }
+    .faq-a { max-height: 0; padding: 0 20px; color: var(--muted); overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+    .faq-item.open .faq-a { max-height: 200px; padding-bottom: 20px; }
+
+    /* Forms */
+    input, textarea { 
+      width: 100%; padding: 12px 16px; border-radius: 8px; 
+      border: 1px solid #2e3a72; background: #0b1021; color: white; 
+      font-family: inherit; font-size: 1rem; transition: var(--trans);
+    }
+    input:focus, textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(93, 209, 255, 0.2); }
+    label { font-size: 0.9rem; color: var(--muted); display: block; margin-bottom: 6px; }
+
+    /* Footer */
+    footer { padding: 60px 0; border-top: 1px solid #1a2146; background: #080c1a; }
+    .footgrid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; }
+    .footgrid h5 { font-size: 1.1rem; margin: 0 0 16px; color: white; }
+    .footgrid a { display: block; margin-bottom: 10px; color: var(--muted); font-size: 0.95rem; }
+    .footgrid a:hover { color: var(--primary); transform: translateX(5px); }
+    .copyright { margin-top: 40px; border-top: 1px solid #1a2146; padding-top: 20px; text-align: center; color: #5a6285; }
+
+    /* Responsiveness */
+    @media (max-width: 960px) {
+      .navlinks { 
+        position: absolute; top: 100%; left: 0; right: 0; 
+        background: #0b1021; flex-direction: column; padding: 20px; 
+        border-bottom: 1px solid #26306b; display: none; 
+      }
+      .navlinks.active { display: flex; animation: slideDown 0.3s ease; }
+      .navlinks a { width: 100%; text-align: center; padding: 12px; }
+      .menu-toggle { display: block; }
+      .hero-grid, .grid-3, .grid-2, .footgrid { grid-template-columns: 1fr; }
+      .cta-strip { flex-direction: column; text-align: center; }
+      .hide-mobile { display: none; }
+    }
+    
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Focus visibility */
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  
+  <header aria-label="Primary">
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <span>NetView Auto-Audit</span>
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        &#9776;
+      </button>
+      <nav class="navlinks" id="main-nav" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#reality">The Gap</a>
+        <a href="#how">How it Works</a>
+        <a href="#advantage">Benefits</a>
+        <a href="#summary">Summary</a>
+        <a href="#contact" class="hide-desktop">Contact</a>
+      </nav>
+      <div class="hide-mobile">
+        <a class="cta" href="#contact">
+          <strong>Request Demo</strong>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="reveal active">
+          <span class="eyebrow">Hybrid automated auditing</span>
+          <h1>From reactive audits to <em>always-on</em> security</h1>
+          <p class="lead">NetView continuously monitors network configurations, detects unauthorized drift in real time, and launches corrective actions instantly.</p>
+          <div class="pillbar" aria-label="Key benefits">
+            <span class="pill">Continuous Monitoring</span>
+            <span class="pill">Real-time Detection</span>
+            <span class="pill">Auto-Remediation</span>
+            <span class="pill">Audit-Ready 24/7</span>
+          </div>
+          <a class="cta" href="#how"><strong>See how it works</strong> <span>&rarr;</span></a>
+        </div>
+        
+        <aside class="hero-card reveal active" style="transition-delay: 0.2s;" aria-label="Live posture indicators">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="badge">Live Status</div>
+            <small style="color:var(--muted)">Updated: Just now</small>
+          </div>
+          <div class="status" role="status">
+            <div class="tile">
+              <div class="k">Audit readiness</div>
+              <div class="v ok"><div class="pulse"></div> Ready</div>
+            </div>
+            <div class="tile">
+              <div class="k">Drift incidents</div>
+              <div class="v warn">0 unresolved</div>
+            </div>
+            <div class="tile">
+              <div class="k">Coverage</div>
+              <div class="v">100%</div>
+            </div>
+            <div class="tile">
+              <div class="k">Controls</div>
+              <div class="v ok">Active</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="reality" class="reveal">
+      <div class="container">
+        <h2>The current reality</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>The complexity trap</h3>
+            <p>Network configurations are living entities. They change constantly due to updates, patches, and user requests. This pace makes manual tracking across thousands of devices impossible.</p>
+          </div>
+          <div class="card">
+            <h3>The audit gap</h3>
+            <p>Traditional audits are snapshots in time. The moment the audit ends, drift begins. Reliance on periodic checks creates operational bottlenecks and leaves dangerous blind spots.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gap" class="reveal">
+      <div class="container">
+        <h2>Reactive vs. Proactive</h2>
+        <div class="compare-container">
+          <table>
+            <thead>
+              <tr>
+                <th width="50%">Manual audits (Reactive)</th>
+                <th>NetView Auto-Audit (Proactive)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Performed once a year; snapshot in time</td>
+                <td style="color:var(--ok)">Continuous monitoring; real-time detection</td>
+              </tr>
+              <tr>
+                <td>Network insecure after audit ends</td>
+                <td style="color:var(--ok)">Always audit-ready with zero blind spots</td>
+              </tr>
+              <tr>
+                <td>Slow, expensive, human-error prone</td>
+                <td style="color:var(--ok)">Automated intelligence + expert oversight</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="reveal">
+      <div class="container">
+        <h2>How it works</h2>
+        <div class="grid-3">
+          <div class="card">
+            <div><span class="badge">Step 1</span></div>
+            <h3>Monitor</h3>
+            <p>Constantly scans thousands of devices for any configuration change across your network.</p>
+            <ul class="list">
+              <li>Baseline integrity tracking</li>
+              <li>Automated inventory awareness</li>
+              <li>Change event stream capture</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div><span class="badge">Step 2</span></div>
+            <h3>Detect</h3>
+            <p>Instantly flags unauthorized changes the second they happen and classifies risk severity.</p>
+            <ul class="list">
+              <li>Policy deviation alerts</li>
+              <li>Compliance control mapping</li>
+              <li>Prioritized incident queue</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div><span class="badge">Step 3</span></div>
+            <h3>Secure</h3>
+            <p>Triggers alerts and guided or automated corrective actions to close security gaps fast.</p>
+            <ul class="list">
+              <li>Rollback orchestration</li>
+              <li>Guardrail enforcement</li>
+              <li>Audit trail capture</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="advantage" class="reveal">
+      <div class="container">
+        <h2>The NetView advantage</h2>
+        <div class="grid-3">
+          <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom:10px;">🛡️</div>
+            <h3>24/7 Protection</h3>
+            <p>Always-on coverage with zero blind spots between audits.</p>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom:10px;">⚡</div>
+            <h3>Zero Gaps</h3>
+            <p>Eliminates the "snapshot problem" ensuring continuous readiness.</p>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom:10px;">🤝</div>
+            <h3>Hybrid Expert</h3>
+            <p>Automated software backed by human expert oversight and guidance.</p>
+          </div>
+        </div>
+        
+        <div class="cta-strip">
+          <div>
+            <h3 style="margin:0 0 5px; color:white;">Ready to close the gap?</h3>
+            <p style="margin:0;">Move from periodic snapshots to a living, continuous view of security.</p>
+          </div>
+          <a class="cta" href="#contact"><strong>Get a readiness assessment</strong></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="reveal">
+      <div class="container" style="max-width: 800px;">
+        <h2>Frequently asked</h2>
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h4>Is NetView Auto-Audit a product or a service?</h4><span>+</span>
+          </div>
+          <div class="faq-a">
+            <p>It’s a hybrid service: automated intelligence plus expert oversight. We provide technology, context, and hands-on guidance to keep you continuously audit-ready.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h4>How quickly are unauthorized changes detected?</h4><span>+</span>
+          </div>
+          <div class="faq-a">
+            <p>Detection occurs in real time, flagging drift as it happens. Alerts and remediation steps are triggered immediately to close the gap.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h4>What compliance outcomes can we evidence?</h4><span>+</span>
+          </div>
+          <div class="faq-a">
+            <p>We map configuration controls to frameworks like GDPR, HIPAA, and SOX, capturing audit trails and daily evidence of control effectiveness.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="summary" class="reveal">
+      <div class="container">
+        <h2>Summary</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Reactive to proactive</h3>
+            <p>Shift from annual checkups to an always-on “immune system” for your network’s configuration security.</p>
+          </div>
+          <div class="card">
+            <h3>Eliminate drift & guarantee compliance</h3>
+            <p>Automatically detect and fix configuration gaps the second they occur, ensuring controls are active 24/7/365.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="reveal">
+      <div class="container" style="max-width: 900px;">
+        <h2>Request a demo</h2>
+        <div class="card">
+          <p>Ready to move from reactive to proactive? Share a few details and we’ll schedule a walkthrough tailored to your environment.</p>
+          <form class="grid-2" onsubmit="event.preventDefault(); alert('Thanks! We will reach out shortly.');">
+            <div>
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" required placeholder="Your name">
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required placeholder="you@company.com">
+            </div>
+            <div>
+              <label for="company">Company</label>
+              <input id="company" name="company" type="text" placeholder="Organization">
+            </div>
+            <div>
+              <label for="devices">Approx. devices</label>
+              <input id="devices" name="devices" type="number" min="1" placeholder="e.g., 1500">
+            </div>
+            <div style="grid-column:1/-1;">
+              <label for="notes">Notes</label>
+              <textarea id="notes" name="notes" rows="4" placeholder="Environment, compliance needs, timelines…"></textarea>
+            </div>
+            <div style="grid-column:1/-1;">
+              <button class="cta" type="submit" style="width:100%; justify-content:center;"><strong>Submit Request</strong></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footgrid">
+      <div>
+        <h5>NetView Auto-Audit</h5>
+        <p style="max-width:300px;">Hybrid automated auditing with expert oversight. Continuous monitoring, real-time drift detection, and immediate remediation.</p>
+      </div>
+      <div>
+        <h5>Explore</h5>
+        <a href="#home">Home</a>
+        <a href="#how">How it works</a>
+        <a href="#advantage">Advantage</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div>
+        <h5>Compliance</h5>
+        <a href="#">GDPR Readiness</a>
+        <a href="#">HIPAA Controls</a>
+        <a href="#">SOX Reporting</a>
+      </div>
+    </div>
+    <div class="container copyright">
+      <small>© NetView Auto-Audit. All rights reserved.</small>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Mobile Menu Toggle
+    const menuBtn = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.navlinks');
+    
+    menuBtn.addEventListener('click', () => {
+      const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
+      menuBtn.setAttribute('aria-expanded', !isExpanded);
+      navLinks.classList.toggle('active');
+      menuBtn.innerHTML = isExpanded ? '&#9776;' : '&#10005;'; // Toggle Hamburger/Close icon
+    });
+
+    // Close mobile menu when clicking a link
+    document.querySelectorAll('.navlinks a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.innerHTML = '&#9776;';
+      });
+    });
+
+    // 2. Scroll Animations (Intersection Observer)
+    const observerOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          observer.unobserve(entry.target); // Only animate once
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 3. FAQ Toggle
+    document.querySelectorAll('.faq-item .faq-q').forEach(q => {
+      q.addEventListener('click', () => {
+        const item = q.parentElement;
+        const isOpen = item.classList.contains('open');
+        
+        // Close others (accordion style - optional, remove this block if you want multiple open)
+        document.querySelectorAll('.faq-item').forEach(i => {
+           i.classList.remove('open');
+           i.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+           i.querySelector('span').textContent = '+';
+        });
+
+        if(!isOpen) {
+          item.classList.add('open');
+          q.setAttribute('aria-expanded', 'true');
+          q.querySelector('span').textContent = '−';
+        }
+      });
+      
+      // Accessibility: Keyboard support
+      q.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); q.click(); }
+      });
+    });
+
+    // 4. ScrollSpy (Active Link Highlighting)
+    const sections = document.querySelectorAll('section');
+    const navItems = document.querySelectorAll('.navlinks a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= (sectionTop - 150)) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navItems.forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href').includes(current)) {
+          a.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
